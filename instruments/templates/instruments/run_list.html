@@ -1,5 +1,5 @@
 {% extends "instruments/base.html" %}
-{% block title %}Runs — LIMS{% endblock %}
+{% block title %}Runs — NGS LIMS{% endblock %}
 {% block content %}
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
   <h1>Runs</h1>
@@ -8,21 +8,21 @@
 <div class="card" style="padding:0;">
   <table>
     <thead>
-      <tr><th>Run ID</th><th>Instrument</th><th>Status</th><th>Operator</th><th>Started</th><th>Completed</th><th>Created</th></tr>
+      <tr><th>Run ID</th><th>Instrument</th><th>Pool</th><th>Flowcell</th><th>Status</th><th>Read Length</th><th>Operator</th><th>Started</th></tr>
     </thead>
     <tbody>
       {% for run in runs %}
       <tr>
-        <td>{{ run.run_id }}</td>
+        <td><a href="{% url 'run_detail' run.pk %}">{{ run.run_id }}</a></td>
         <td><a href="{% url 'instrument_detail' run.instrument.pk %}">{{ run.instrument.name }}</a></td>
+        <td>{% if run.pool %}<a href="{% url 'pool_detail' run.pool.pk %}">{{ run.pool.pool_id }}</a>{% else %}—{% endif %}</td>
+        <td>{{ run.flowcell|default:"—" }}</td>
         <td><span class="badge badge-{{ run.status }}">{{ run.get_status_display }}</span></td>
+        <td>{{ run.read_length|default:"—" }}</td>
         <td>{{ run.operator|default:"—" }}</td>
         <td>{{ run.started_at|date:"Y-m-d H:i"|default:"—" }}</td>
-        <td>{{ run.completed_at|date:"Y-m-d H:i"|default:"—" }}</td>
-        <td>{{ run.created_at|date:"Y-m-d H:i" }}</td>
       </tr>
-      {% empty %}
-      <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:2rem;">No runs yet.</td></tr>
+      {% empty %}<tr><td colspan="8" class="empty">No runs yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

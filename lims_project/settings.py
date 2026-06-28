@@ -38,7 +38,24 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'instruments',
+    'django_celery_results',
 ]
+
+# ── Celery ────────────────────────────────────────────────────────────────────
+CELERY_BROKER_URL = "redis://localhost:6379/0"
+
+# Store task results in the Django database (django_celery_results)
+CELERY_RESULT_BACKEND = "django-db"
+CELERY_CACHE_BACKEND = "default"
+
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TIMEZONE = "UTC"
+CELERY_TASK_TRACK_STARTED = True
+
+# Keep results for 7 days
+CELERY_RESULT_EXPIRES = 60 * 60 * 24 * 7
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

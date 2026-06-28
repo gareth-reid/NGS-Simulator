@@ -1,0 +1,30 @@
+{% extends "instruments/base.html" %}
+{% block title %}Pools — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Pools</h1>
+  <a href="{% url 'pool_create' %}" class="btn btn-primary">+ New Pool</a>
+</div>
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr><th>Pool ID</th><th>Status</th><th>Libraries</th><th>Conc. (pM)</th><th>Loading Vol. (µL)</th><th>Created By</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for pool in pools %}
+      <tr>
+        <td><a href="{% url 'pool_detail' pool.pk %}">{{ pool.pool_id }}</a></td>
+        <td><span class="badge badge-{{ pool.status }}">{{ pool.get_status_display }}</span></td>
+        <td>{{ pool.library_count }}</td>
+        <td>{{ pool.concentration_pm|default:"—" }}</td>
+        <td>{{ pool.loading_volume_ul|default:"—" }}</td>
+        <td>{{ pool.created_by|default:"—" }}</td>
+        <td>{{ pool.created_at|date:"Y-m-d" }}</td>
+        <td><a href="{% url 'pool_detail' pool.pk %}" class="btn btn-secondary">View</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="8" class="empty">No pools yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

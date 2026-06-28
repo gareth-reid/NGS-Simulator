@@ -1,0 +1,62 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ pool.pool_id }} — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Pool: {{ pool.pool_id }}</h1>
+  <a href="{% url 'pool_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+<div class="card">
+  <h2>Details</h2>
+  <dl>
+    <dt>Status</dt><dd><span class="badge badge-{{ pool.status }}">{{ pool.get_status_display }}</span></dd>
+    <dt>Concentration</dt><dd>{% if pool.concentration_pm %}{{ pool.concentration_pm }} pM{% else %}—{% endif %}</dd>
+    <dt>Loading Volume</dt><dd>{% if pool.loading_volume_ul %}{{ pool.loading_volume_ul }} µL{% else %}—{% endif %}</dd>
+    <dt>Created By</dt><dd>{{ pool.created_by|default:"—" }}</dd>
+    <dt>Created</dt><dd>{{ pool.created_at|date:"Y-m-d H:i" }}</dd>
+    <dt>Notes</dt><dd>{{ pool.notes|default:"—" }}</dd>
+  </dl>
+</div>
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;"><h2 style="margin:0;">Libraries in Pool ({{ pool.library_count }})</h2></div>
+  <table>
+    <thead>
+      <tr><th>Library ID</th><th>Sample</th><th>Index</th><th>Status</th><th>Conc. (nM)</th></tr>
+    </thead>
+    <tbody>
+      {% for lib in pool.libraries.all %}
+      <tr>
+        <td>{{ lib.library_id }}</td>
+        <td><a href="{% url 'sample_detail' lib.sample.pk %}">{{ lib.sample.sample_id }}</a></td>
+        <td>{{ lib.index|default:"—" }}</td>
+        <td><span class="badge badge-{{ lib.status }}">{{ lib.get_status_display }}</span></td>
+        <td>{{ lib.concentration_nm|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="empty">No libraries in this pool.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="margin:0;">Runs</h2>
+    <a href="{% url 'run_create' %}" class="btn btn-primary">+ New Run</a>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Run ID</th><th>Instrument</th><th>Flowcell</th><th>Status</th><th>Read Length</th></tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td><a href="{% url 'run_detail' run.pk %}">{{ run.run_id }}</a></td>
+        <td>{{ run.instrument.name }}</td>
+        <td>{{ run.flowcell|default:"—" }}</td>
+        <td><span class="badge badge-{{ run.status }}">{{ run.get_status_display }}</span></td>
+        <td>{{ run.read_length|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="empty">No runs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

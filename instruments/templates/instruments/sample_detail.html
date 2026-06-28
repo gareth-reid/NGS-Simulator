@@ -1,0 +1,51 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ sample.sample_id }} — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>{{ sample.sample_id }}</h1>
+  <div class="actions">
+    <a href="{% url 'sample_update' sample.pk %}" class="btn btn-secondary">Edit</a>
+    <a href="{% url 'sample_delete' sample.pk %}" class="btn btn-danger">Delete</a>
+    <a href="{% url 'sample_list' %}" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+<div class="card">
+  <h2>Details</h2>
+  <dl>
+    <dt>Name</dt><dd>{{ sample.name }}</dd>
+    <dt>Type</dt><dd>{{ sample.get_sample_type_display }}</dd>
+    <dt>Status</dt><dd><span class="badge badge-{{ sample.status }}">{{ sample.get_status_display }}</span></dd>
+    <dt>Submitter</dt><dd>{{ sample.submitter|default:"—" }}</dd>
+    <dt>Project</dt><dd>{{ sample.project|default:"—" }}</dd>
+    <dt>Concentration</dt><dd>{% if sample.concentration_ng_ul %}{{ sample.concentration_ng_ul }} ng/µL{% else %}—{% endif %}</dd>
+    <dt>Volume</dt><dd>{% if sample.volume_ul %}{{ sample.volume_ul }} µL{% else %}—{% endif %}</dd>
+    <dt>RIN Score</dt><dd>{{ sample.rin_score|default:"—" }}</dd>
+    <dt>Received</dt><dd>{{ sample.received_at|default:"—" }}</dd>
+    <dt>Notes</dt><dd>{{ sample.notes|default:"—" }}</dd>
+  </dl>
+</div>
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="margin:0;">Libraries</h2>
+    <a href="{% url 'library_create' %}" class="btn btn-primary">+ New Library</a>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Library ID</th><th>Prep Kit</th><th>Index</th><th>Status</th><th>Conc. (nM)</th><th>Fragment Size</th></tr>
+    </thead>
+    <tbody>
+      {% for lib in libraries %}
+      <tr>
+        <td>{{ lib.library_id }}</td>
+        <td>{{ lib.get_prep_kit_display|default:"—" }}</td>
+        <td>{{ lib.index|default:"—" }}</td>
+        <td><span class="badge badge-{{ lib.status }}">{{ lib.get_status_display }}</span></td>
+        <td>{{ lib.concentration_nm|default:"—" }}</td>
+        <td>{% if lib.avg_fragment_size_bp %}{{ lib.avg_fragment_size_bp }} bp{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="empty">No libraries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

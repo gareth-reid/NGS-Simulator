@@ -1,0 +1,55 @@
+{% extends "instruments/base.html" %}
+{% block title %}Samples — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Samples</h1>
+  <a href="{% url 'sample_create' %}" class="btn btn-primary">+ Add Sample</a>
+</div>
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:0.65rem;align-items:center;">
+    <select name="type" onchange="this.form.submit()">
+      <option value="">All Types</option>
+      {% for val, label in sample_types %}
+        <option value="{{ val }}" {% if request.GET.type == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for val, label in sample_statuses %}
+        <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if request.GET.type or request.GET.status %}
+      <a href="{% url 'sample_list' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr><th>Sample ID</th><th>Name</th><th>Type</th><th>Status</th><th>Submitter</th><th>Project</th><th>Conc. (ng/µL)</th><th>Received</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in samples %}
+      <tr>
+        <td><a href="{% url 'sample_detail' s.pk %}">{{ s.sample_id }}</a></td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.get_sample_type_display }}</td>
+        <td><span class="badge badge-{{ s.status }}">{{ s.get_status_display }}</span></td>
+        <td>{{ s.submitter|default:"—" }}</td>
+        <td>{{ s.project|default:"—" }}</td>
+        <td>{{ s.concentration_ng_ul|default:"—" }}</td>
+        <td>{{ s.received_at|default:"—" }}</td>
+        <td>
+          <div class="actions">
+            <a href="{% url 'sample_update' s.pk %}" class="btn btn-secondary">Edit</a>
+            <a href="{% url 'sample_delete' s.pk %}" class="btn btn-danger">Delete</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="9" class="empty">No samples found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

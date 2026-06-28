@@ -1,0 +1,42 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ title }} — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>{{ title }}</h1>
+  <a href="{% url 'sample_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div><label>Sample ID</label>{{ form.sample_id }}{{ form.sample_id.errors }}</div>
+      <div><label>Name</label>{{ form.name }}{{ form.name.errors }}</div>
+    </div>
+    <div class="form-row">
+      <div><label>Type</label>{{ form.sample_type }}</div>
+      <div><label>Status</label>{{ form.status }}</div>
+    </div>
+    <div class="form-row">
+      <div><label>Submitter</label>{{ form.submitter }}</div>
+      <div><label>Project</label>{{ form.project }}</div>
+    </div>
+    <div class="form-row-3">
+      <div><label>Concentration (ng/µL)</label>{{ form.concentration_ng_ul }}</div>
+      <div><label>Volume (µL)</label>{{ form.volume_ul }}</div>
+      <div><label>RIN Score</label>{{ form.rin_score }}</div>
+    </div>
+    <div class="form-row">
+      <div><label>Received At</label>{{ form.received_at }}</div>
+    </div>
+    <div><label>Notes</label>{{ form.notes }}</div>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+      <button type="submit" class="btn btn-primary">Save</button>
+      {% if sample %}
+        <a href="{% url 'sample_detail' sample.pk %}" class="btn btn-secondary">Cancel</a>
+      {% else %}
+        <a href="{% url 'sample_list' %}" class="btn btn-secondary">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

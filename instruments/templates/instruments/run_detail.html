@@ -1,0 +1,67 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ run.run_id }} — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Run: {{ run.run_id }}</h1>
+  <a href="{% url 'run_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+<div class="card">
+  <h2>Details</h2>
+  <dl>
+    <dt>Instrument</dt><dd><a href="{% url 'instrument_detail' run.instrument.pk %}">{{ run.instrument.name }}</a></dd>
+    <dt>Pool</dt><dd>{% if run.pool %}<a href="{% url 'pool_detail' run.pool.pk %}">{{ run.pool.pool_id }}</a>{% else %}—{% endif %}</dd>
+    <dt>Flowcell</dt><dd>{{ run.flowcell|default:"—" }}</dd>
+    <dt>Status</dt><dd><span class="badge badge-{{ run.status }}">{{ run.get_status_display }}</span></dd>
+    <dt>Read Length</dt><dd>{{ run.read_length|default:"—" }}</dd>
+    <dt>Operator</dt><dd>{{ run.operator|default:"—" }}</dd>
+    <dt>Started</dt><dd>{{ run.started_at|date:"Y-m-d H:i"|default:"—" }}</dd>
+    <dt>Completed</dt><dd>{{ run.completed_at|date:"Y-m-d H:i"|default:"—" }}</dd>
+    <dt>Notes</dt><dd>{{ run.notes|default:"—" }}</dd>
+  </dl>
+</div>
+
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;"><h2 style="margin:0;">FASTQ Files ({{ fastqs.count }})</h2></div>
+  <table>
+    <thead>
+      <tr><th>Library</th><th>Read</th><th>File</th><th>Size (MB)</th><th>Read Count</th><th>MD5</th></tr>
+    </thead>
+    <tbody>
+      {% for f in fastqs %}
+      <tr>
+        <td>{{ f.library.library_id|default:"—" }}</td>
+        <td>{{ f.read_type }}</td>
+        <td style="font-family:monospace;font-size:0.78rem;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ f.file_path }}">{{ f.file_path }}</td>
+        <td>{{ f.file_size_mb|default:"—" }}</td>
+        <td>{{ f.read_count|default:"—" }}</td>
+        <td style="font-family:monospace;font-size:0.75rem;">{{ f.md5_checksum|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="empty">No FASTQ files yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;"><h2 style="margin:0;">Pipeline Handoffs</h2></div>
+  <table>
+    <thead>
+      <tr><th>Pipeline</th><th>Status</th><th>Job ID</th><th>Submitted By</th><th>Input Path</th><th>Output Path</th><th>Submitted</th></tr>
+    </thead>
+    <tbody>
+      {% for h in handoffs %}
+      <tr>
+        <td>{{ h.pipeline }}</td>
+        <td><span class="badge badge-{{ h.status }}">{{ h.get_status_display }}</span></td>
+        <td style="font-family:monospace;font-size:0.82rem;">{{ h.job_id|default:"—" }}</td>
+        <td>{{ h.submitted_by|default:"—" }}</td>
+        <td style="font-family:monospace;font-size:0.78rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ h.input_path }}">{{ h.input_path|default:"—" }}</td>
+        <td style="font-family:monospace;font-size:0.78rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ h.output_path }}">{{ h.output_path|default:"—" }}</td>
+        <td>{{ h.submitted_at|date:"Y-m-d H:i"|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="empty">No pipeline handoffs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

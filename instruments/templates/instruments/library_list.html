@@ -1,0 +1,41 @@
+{% extends "instruments/base.html" %}
+{% block title %}Libraries — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Libraries</h1>
+  <a href="{% url 'library_create' %}" class="btn btn-primary">+ New Library</a>
+</div>
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:0.65rem;align-items:center;">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for val, label in library_statuses %}
+        <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if request.GET.status %}<a href="{% url 'library_list' %}" class="btn btn-secondary">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr><th>Library ID</th><th>Sample</th><th>Index</th><th>Prep Kit</th><th>Status</th><th>Conc. (nM)</th><th>Fragment (bp)</th><th>Prepared By</th></tr>
+    </thead>
+    <tbody>
+      {% for lib in libraries %}
+      <tr>
+        <td>{{ lib.library_id }}</td>
+        <td><a href="{% url 'sample_detail' lib.sample.pk %}">{{ lib.sample.sample_id }}</a></td>
+        <td>{{ lib.index|default:"—" }}</td>
+        <td>{{ lib.get_prep_kit_display|default:"—" }}</td>
+        <td><span class="badge badge-{{ lib.status }}">{{ lib.get_status_display }}</span></td>
+        <td>{{ lib.concentration_nm|default:"—" }}</td>
+        <td>{% if lib.avg_fragment_size_bp %}{{ lib.avg_fragment_size_bp }}{% else %}—{% endif %}</td>
+        <td>{{ lib.prepared_by|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="8" class="empty">No libraries found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

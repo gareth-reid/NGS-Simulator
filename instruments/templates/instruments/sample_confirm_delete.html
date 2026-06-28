@@ -1,0 +1,13 @@
+{% extends "instruments/base.html" %}
+{% block title %}Delete {{ sample.sample_id }} — NGS LIMS{% endblock %}
+{% block content %}
+<h1>Delete Sample</h1>
+<div class="card">
+  <p style="margin-bottom:1rem;">Delete <strong>{{ sample.sample_id }} — {{ sample.name }}</strong>? Associated libraries will also be affected.</p>
+  <form method="post" style="display:flex;gap:0.75rem;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'sample_detail' sample.pk %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

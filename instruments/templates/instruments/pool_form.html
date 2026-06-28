@@ -1,0 +1,33 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ title }} — NGS LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>{{ title }}</h1>
+  <a href="{% url 'pool_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div><label>Pool ID</label>{{ form.pool_id }}{{ form.pool_id.errors }}</div>
+      <div><label>Status</label>{{ form.status }}</div>
+    </div>
+    <div class="form-row">
+      <div><label>Concentration (pM)</label>{{ form.concentration_pm }}</div>
+      <div><label>Loading Volume (µL)</label>{{ form.loading_volume_ul }}</div>
+    </div>
+    <div><label>Created By</label>{{ form.created_by }}</div>
+    <div style="margin-bottom:0.9rem;">
+      <label>Libraries</label>
+      <div style="border:1px solid #d1d5db;border-radius:5px;padding:0.5rem 0.75rem;max-height:200px;overflow-y:auto;font-size:0.88rem;">
+        {{ form.libraries }}
+      </div>
+    </div>
+    <div><label>Notes</label>{{ form.notes }}</div>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="{% url 'pool_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
