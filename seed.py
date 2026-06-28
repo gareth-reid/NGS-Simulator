@@ -5,7 +5,7 @@ import os, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "lims_project.settings")
 django.setup()
 
-from instruments.models import (
+from lims.models import (
     Instrument, InstrumentType, InstrumentStatus,
     Sample, SampleType, SampleStatus,
     Index, IndexKit,
