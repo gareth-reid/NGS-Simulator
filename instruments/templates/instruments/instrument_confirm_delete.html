@@ -1,0 +1,13 @@
+{% extends "instruments/base.html" %}
+{% block title %}Delete {{ instrument.name }} — LIMS{% endblock %}
+{% block content %}
+<h1>Delete Instrument</h1>
+<div class="card">
+  <p style="margin-bottom:1rem;">Are you sure you want to delete <strong>{{ instrument.name }}</strong> ({{ instrument.serial_number }})? This will also delete all associated runs.</p>
+  <form method="post" style="display:flex;gap:0.75rem;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'instrument_detail' instrument.pk %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

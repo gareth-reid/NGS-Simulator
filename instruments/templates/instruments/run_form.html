@@ -1,0 +1,43 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ title }} — LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>{{ title }}</h1>
+  <a href="{% url 'run_list' %}" class="btn btn-secondary">← Back</a>
+</div>
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div>
+        <label for="id_run_id">Run ID</label>
+        {{ form.run_id }}
+        {{ form.run_id.errors }}
+      </div>
+      <div>
+        <label for="id_instrument">Instrument</label>
+        {{ form.instrument }}
+        {{ form.instrument.errors }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="id_status">Status</label>
+        {{ form.status }}
+      </div>
+      <div>
+        <label for="id_operator">Operator</label>
+        {{ form.operator }}
+      </div>
+    </div>
+    <div>
+      <label for="id_notes">Notes</label>
+      {{ form.notes }}
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="{% url 'run_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

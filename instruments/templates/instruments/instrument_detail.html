@@ -1,0 +1,53 @@
+{% extends "instruments/base.html" %}
+{% block title %}{{ instrument.name }} — LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>{{ instrument.name }}</h1>
+  <div class="actions">
+    <a href="{% url 'instrument_update' instrument.pk %}" class="btn btn-secondary">Edit</a>
+    <a href="{% url 'instrument_delete' instrument.pk %}" class="btn btn-danger">Delete</a>
+    <a href="{% url 'instrument_list' %}" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Details</h2>
+  <dl>
+    <dt>Type</dt><dd>{{ instrument.get_instrument_type_display }}</dd>
+    <dt>Model</dt><dd>{{ instrument.model|default:"—" }}</dd>
+    <dt>Manufacturer</dt><dd>{{ instrument.manufacturer|default:"—" }}</dd>
+    <dt>Serial Number</dt><dd>{{ instrument.serial_number }}</dd>
+    <dt>Location</dt><dd>{{ instrument.location|default:"—" }}</dd>
+    <dt>Status</dt><dd><span class="badge badge-{{ instrument.status }}">{{ instrument.get_status_display }}</span></dd>
+    <dt>Last Serviced</dt><dd>{{ instrument.last_serviced|default:"—" }}</dd>
+    <dt>Notes</dt><dd>{{ instrument.notes|default:"—" }}</dd>
+    <dt>Created</dt><dd>{{ instrument.created_at|date:"Y-m-d H:i" }}</dd>
+    <dt>Updated</dt><dd>{{ instrument.updated_at|date:"Y-m-d H:i" }}</dd>
+  </dl>
+</div>
+
+<div class="card" style="padding:0;">
+  <div style="padding:1rem 1.5rem 0.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="margin:0;">Recent Runs</h2>
+    <a href="{% url 'run_create' %}" class="btn btn-primary">+ New Run</a>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Run ID</th><th>Status</th><th>Operator</th><th>Started</th><th>Completed</th></tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td>{{ run.run_id }}</td>
+        <td><span class="badge badge-{{ run.status }}">{{ run.get_status_display }}</span></td>
+        <td>{{ run.operator|default:"—" }}</td>
+        <td>{{ run.started_at|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td>{{ run.completed_at|date:"Y-m-d H:i"|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:1.5rem;">No runs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

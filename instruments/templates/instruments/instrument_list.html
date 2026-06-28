@@ -1,0 +1,58 @@
+{% extends "instruments/base.html" %}
+{% block title %}Instruments — LIMS{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+  <h1>Instruments</h1>
+  <a href="{% url 'instrument_create' %}" class="btn btn-primary">+ Add Instrument</a>
+</div>
+
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:0.75rem;align-items:center;">
+    <select name="type" onchange="this.form.submit()">
+      <option value="">All Types</option>
+      {% for val, label in instrument_types %}
+        <option value="{{ val }}" {% if request.GET.type == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for val, label in instrument_statuses %}
+        <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if request.GET.type or request.GET.status %}
+      <a href="{% url 'instrument_list' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Type</th><th>Serial</th><th>Location</th><th>Status</th><th>Last Serviced</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inst in instruments %}
+      <tr>
+        <td><a href="{% url 'instrument_detail' inst.pk %}">{{ inst.name }}</a></td>
+        <td>{{ inst.get_instrument_type_display }}</td>
+        <td>{{ inst.serial_number }}</td>
+        <td>{{ inst.location|default:"—" }}</td>
+        <td><span class="badge badge-{{ inst.status }}">{{ inst.get_status_display }}</span></td>
+        <td>{{ inst.last_serviced|default:"—" }}</td>
+        <td>
+          <div class="actions">
+            <a href="{% url 'instrument_update' inst.pk %}" class="btn btn-secondary">Edit</a>
+            <a href="{% url 'instrument_delete' inst.pk %}" class="btn btn-danger">Delete</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:2rem;">No instruments found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
